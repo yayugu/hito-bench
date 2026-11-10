@@ -42,10 +42,10 @@
   <text fill="#ffffff" font-size="19" font-weight="700" x="463.8" y="270" text-anchor="middle" dominant-baseline="central">50.1</text>
 </g>
 <g>
-  <rect x="207.9" y="308.4" width="11.1" height="11.1" rx="3.3" fill="#ad2f63"/>
-  <text fill="#0b0b0b" font-size="14" x="198" y="314" text-anchor="end" dominant-baseline="central">Hy4 Preview</text>
-  <path fill="#ad2f63" d="M232.0 299.0 H650.2 a4 4 0 0 1 4 4 V325.0 a4 4 0 0 1 -4 4 H232.0 Z"/>
-  <text fill="#ffffff" font-size="19" font-weight="700" x="443.1" y="314" text-anchor="middle" dominant-baseline="central">45.6</text>
+  <path transform="translate(206.0 306.5) scale(0.6250)" fill="#d97757" d="M17.3041 3.541h-3.6718l6.696 16.918H24Zm-10.6082 0L0 20.459h3.7442l1.3693-3.5527h7.0052l1.3693 3.5528h3.7442L10.5363 3.5409Zm-.3712 10.2232 2.2914-5.9456 2.2914 5.9456Z"/>
+  <text fill="#0b0b0b" font-size="14" x="198" y="314" text-anchor="end" dominant-baseline="central">Claude Fable 5.2</text>
+  <path fill="#d97757" d="M232.0 299.0 H606.7 a4 4 0 0 1 4 4 V325.0 a4 4 0 0 1 -4 4 H232.0 Z"/>
+  <text fill="#ffffff" font-size="19" font-weight="700" x="421.3" y="314" text-anchor="middle" dominant-baseline="central">40.9</text>
 </g>
 <g>
   <path transform="translate(206.0 350.5) scale(0.6250)" fill="#d97757" d="M17.3041 3.541h-3.6718l6.696 16.918H24Zm-10.6082 0L0 20.459h3.7442l1.3693-3.5527h7.0052l1.3693 3.5528h3.7442L10.5363 3.5409Zm-.3712 10.2232 2.2914-5.9456 2.2914 5.9456Z"/>

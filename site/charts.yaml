@@ -33,6 +33,7 @@ overall:
     - step-5-preview
     - gemma-4-26b-a4b-it
     - deepseek-v4.1-flash
+    - hy4-preview
 
 # 1回答あたりのコスト推定に使う係数。
 # トークン数はログに残していないので、実際の入出力テキストの文字数から推定する。
@@ -53,6 +54,14 @@ models:
     input: 0.10
     output: 0.50
     note: 100K tokens 以下のプロンプトの価格。100K 超は $0.50 / $2.50
+
+  - id: fable-5.2-claude
+    label: Claude Fable 5.2
+    creator: Anthropic
+    price_source: anthropic
+    source_url: https://platform.claude.com/docs/en/about-claude/pricing
+    input: 8.00
+    output: 40.00
 
   - id: fable-5.1-claude
     label: Claude Fable 5.1

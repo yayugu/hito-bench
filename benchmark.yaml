@@ -236,6 +236,12 @@ runners:
   #   reasoning_effort: medium
   #   timeout_seconds: 600
 
+  - id: fable-5.2-claude
+    adapter: claude
+    model: claude-fable-5-2
+    reasoning_effort: high
+    timeout_seconds: 600
+
   - id: fable-5.1-claude
     adapter: claude
     model: fable
