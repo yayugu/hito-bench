@@ -5,13 +5,13 @@
 # 取得方針:
 #   - 大手三社（Anthropic / OpenAI / Google）は各社の公式 API 料金
 #   - それ以外は OpenRouter の指定 provider の長期 effective price
-#     （期間限定の割引・プロモを含まない定価）
+#   - 期間限定の割引・プロモを含まない定価
 #
 # unit: USD / 1M tokens
-# fetched_at: 2026-10-24
+# fetched_at: 2026-11-13
 
 version: 1
-fetched_at: "2026-10-24"
+fetched_at: "2026-11-13"
 currency: USD
 unit: per_1m_tokens
 
@@ -34,6 +34,7 @@ overall:
     - gemma-4-26b-a4b-it
     - deepseek-v4.1-flash
     - hy4-preview
+    - fable-5.1-claude
 
 # 1回答あたりのコスト推定に使う係数。
 # トークン数はログに残していないので、実際の入出力テキストの文字数から推定する。
@@ -175,18 +176,35 @@ models:
     creator: Google
     price_source: google
     source_url: https://ai.google.dev/gemini-api/docs/pricing
-    input: 0.75
-    output: 3.75
-    note: 2026-12-31 までの価格。2027-01-01 以降は $1.50 / $7.50
+    input: 1.50
+    output: 7.50
+    note: 2026-12-31 まではプロモ価格 $0.75 / $3.75
 
   - id: gemini-4-argon-medium
     label: Gemini 4 Argon
     creator: Google
     price_source: google
     source_url: https://ai.google.dev/gemini-api/docs/pricing
-    input: 2.00
-    output: 10.00
-    note: 2026-11-30 までの価格。2026-12-01 以降は $4.00 / $20.00
+    input: 4.00
+    output: 20.00
+    note: 2026-11-30 まではプロモ価格 $2.00 / $10.00
+
+  - id: gemini-4-carbon-medium
+    label: Gemini 4 Carbon
+    creator: Google
+    price_source: google
+    source_url: https://ai.google.dev/gemini-api/docs/pricing
+    input: 4.00
+    output: 20.00
+    note: 2026-11-30 まではプロモ価格 $2.00 / $10.00
+
+  - id: gemini-4-hydrogen-medium
+    label: Gemini 4 Hydrogen
+    creator: Google
+    price_source: google
+    source_url: https://ai.google.dev/gemini-api/docs/pricing
+    input: 1.50
+    output: 7.50
 
   # ---- OpenRouter (benchmark.yaml で指定した provider の定価) ----
   - id: kimi-k3

@@ -1,0 +1,28 @@
+version: 1
+problem_id: technical-translation-summary
+model: google/gemini-4-hydrogen
+reasoning_effort: medium
+generated_at: 2026-11-13T10:28:26.262Z
+score: 70
+comment: |-
+  かなり明快
+
+  > Spokes（3PC）
+  ちょっと省略しすぎ。3PCで通じる人は少ない
+
+  > 原子的
+  過剰翻訳。アトミックでいい
+evaluated_at: 2026-11-13T11:20:56.379Z
+response: |-
+  GitはDAG走査とpackfileのランダムリードの性質上、分散KVSや分散FSでのスケールが困難です。従来のSpokes（3PC）も、巨大モノレポの負荷やAIエージェントによる大量リポジトリ生成には限界がありました。
+
+  そこでCursorが開発した「Continuity」の設計が秀逸です。
+
+  **1. S3のWALによる完全ステートレス化**
+  ローカルNVMe上のGitを単なる「キャッシュ」とみなし、外部DBや管理テーブルを全廃。PushをS3上のWALに記録し、インデックスをS3の原子的CASで更新することで、複雑な合意形成なしに線形化可能性を保証します。
+
+  **2. 「UDP＋ETag」で強整合と無限スケールを両立**
+  レプリカへの通知に非信頼なUDPゴシップを使いつつ、Read時にS3へETag付きGET（最新なら304で10ms未満）を実行します。障害時も整合性が崩れず、巨大モノレポは数百台、遊休リポジトリはGCで0台へと自在に伸縮します。
+
+  **3. コンパクションの負荷分散**
+  高負荷なrepackをプライマリのみが実行し、生成されたpackfileをWAL経由で配布することで、他レプリカのCPU消費を抑えています。（約500文字）

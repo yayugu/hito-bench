@@ -103,6 +103,9 @@ export async function loadConfig(path: string): Promise<BenchmarkConfig> {
     }
     if (typeof value.endpoint === "string") runner.endpoint = expandEnvironment(value.endpoint);
     if (typeof value.api_key_env === "string") runner.api_key_env = value.api_key_env;
+    if (value.api_key_command !== undefined) {
+      runner.api_key_command = string(value.api_key_command, `runners[${index}].api_key_command`);
+    }
     if (typeof value.request_model === "string") {
       runner.request_model = string(value.request_model, `runners[${index}].request_model`);
     }
@@ -118,6 +121,9 @@ export async function loadConfig(path: string): Promise<BenchmarkConfig> {
     ids.add(runner.id);
     if (runner.adapter === "openai-compatible" && !runner.endpoint) {
       throw new Error(`${runner.id}: endpoint is required`);
+    }
+    if (runner.api_key_env && runner.api_key_command) {
+      throw new Error(`${runner.id}: api_key_env と api_key_command は同時に指定できません`);
     }
   }
   return { version: 1, runners };

@@ -257,6 +257,23 @@ runners:
     provider: google-ai-studio/flex
     timeout_seconds: 600
 
+  # Google Cloud (Vertex AI) の OpenAI 互換エンドポイント経由
+  - id: gemini-4-carbon-medium
+    adapter: openai-compatible
+    model: google/gemini-4-carbon
+    reasoning_effort: medium
+    endpoint: https://aiplatform.googleapis.com/v1/projects/${GOOGLE_CLOUD_PROJECT}/locations/global/endpoints/openapi/chat/completions
+    api_key_command: gcloud auth application-default print-access-token
+    timeout_seconds: 2000
+
+  - id: gemini-4-hydrogen-medium
+    adapter: openai-compatible
+    model: google/gemini-4-hydrogen
+    reasoning_effort: medium
+    endpoint: https://aiplatform.googleapis.com/v1/projects/${GOOGLE_CLOUD_PROJECT}/locations/global/endpoints/openapi/chat/completions
+    api_key_command: gcloud auth application-default print-access-token
+    timeout_seconds: 600
+
   # - id: example-openai-model
   #   adapter: codex-api
   #   model: gpt-example

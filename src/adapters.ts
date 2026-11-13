@@ -57,9 +57,40 @@ export function extractOpenAICompatibleText(payload: unknown): string {
   throw new Error("REST response did not contain choices[0].message.content or output_text");
 }
 
+// gcloud のアクセストークンは1時間で失効するので、50分でコマンドを再実行する
+const TOKEN_TTL_MS = 50 * 60 * 1000;
+const tokenCache = new Map<string, { token: Promise<string>; expiresAt: number }>();
+
+async function runTokenCommand(command: string): Promise<string> {
+  const proc = Bun.spawn(["sh", "-c", command], { stdin: "ignore", stdout: "pipe", stderr: "pipe" });
+  const [stdout, stderr, exitCode] = await Promise.all([
+    new Response(proc.stdout).text(),
+    new Response(proc.stderr).text(),
+    proc.exited,
+  ]);
+  const token = stdout.trim();
+  if (exitCode !== 0 || !token) {
+    throw new Error(`api_key_command failed (${exitCode}): ${stderr.trim() || "empty output"}`);
+  }
+  return token;
+}
+
+function commandToken(command: string): Promise<string> {
+  const cached = tokenCache.get(command);
+  if (cached && cached.expiresAt > Date.now()) return cached.token;
+  const token = runTokenCommand(command);
+  tokenCache.set(command, { token, expiresAt: Date.now() + TOKEN_TTL_MS });
+  token.catch(() => tokenCache.delete(command));
+  return token;
+}
+
 async function runRest(runner: RunnerConfig, prompt: string, timeoutMs: number): Promise<string> {
   if (!runner.endpoint) throw new Error(`${runner.id}: endpoint is not configured`);
-  const apiKey = runner.api_key_env ? process.env[runner.api_key_env] : undefined;
+  const apiKey = runner.api_key_command
+    ? await commandToken(runner.api_key_command)
+    : runner.api_key_env
+      ? process.env[runner.api_key_env]
+      : undefined;
   if (runner.api_key_env && !apiKey) {
     throw new Error(`${runner.id}: environment variable ${runner.api_key_env} is not set`);
   }

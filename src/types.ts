@@ -18,6 +18,8 @@ export interface RunnerConfig {
   timeout_seconds?: number;
   endpoint?: string;
   api_key_env?: string;
+  /** Bearer トークンを標準出力に出すコマンド（例: gcloud auth print-access-token）。50分キャッシュする */
+  api_key_command?: string;
   provider?: string;
 }
 
