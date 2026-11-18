@@ -1,0 +1,9 @@
+version: 1
+problem_id: technical-translation-summary
+model: tencent/hy4-flash
+reasoning_effort: medium
+generated_at: 2026-11-18T03:13:56.688Z
+score: 0
+comment: ""
+evaluated_at: 2026-11-18T03:42:05.692Z
+response: Gitホスティングの難所は、サーバーもpackfile（DAGのデルタ詰め）を扱う点だ。SHAで引けても次のポインタは前を読まないと不明で、DHTではRPCが、NFSではpackfile内のランダム読み出しが効いてしまう。GitHubもGFS/DRBDを試し、Spokesは「普通のrepoをNVMeに置き、packfileは扇出し、小さなref transactionだけ3PC」で強整合を実現した。ただし3PCは最遅ノードに律速され、巨大monorepoも大量の小repoも苦手。CursorのContinuityは真実をS3上のWALに移し、ディスクのrepoを温かいキャッシュにした。pushはWALへ永続化しCASでlinearize。ルーティングDBも固定primaryも不要。rendezvous hashingが外れてもWALから再生成する。レプリカはUDP gossipで知らせるだけだが、read時にETag付きGETで照合し、304なら即応、200なら追従。UDPが落ちても強整合だ。compactionはprimaryだけが行い他は結果をDL。100レプリカで読み取りリニア、Express One Zoneで300push/s超。Gitを改造せず「ログが真実」へ寄せたのが秀逸。

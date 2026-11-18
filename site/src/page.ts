@@ -258,6 +258,8 @@ function sourceLabel(src: string): string {
       return "OpenAI";
     case "google":
       return "Google";
+    case "baidu":
+      return "Baidu";
     default:
       return "OpenRouter";
   }

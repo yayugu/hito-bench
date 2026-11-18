@@ -8,10 +8,10 @@
 #   - 期間限定の割引・プロモを含まない定価
 #
 # unit: USD / 1M tokens
-# fetched_at: 2026-11-13
+# fetched_at: 2026-11-18
 
 version: 1
-fetched_at: "2026-11-13"
+fetched_at: "2026-11-18"
 currency: USD
 unit: per_1m_tokens
 
@@ -35,6 +35,10 @@ overall:
     - deepseek-v4.1-flash
     - hy4-preview
     - fable-5.1-claude
+    - hy4
+    - ernie-5.5-flash-preview
+    - gemini-3.8-flash-medium
+    - gemini-4-argon-medium
 
 # 1回答あたりのコスト推定に使う係数。
 # トークン数はログに残していないので、実際の入出力テキストの文字数から推定する。
@@ -113,6 +117,22 @@ models:
     output: 10.00
 
   # ---- OpenAI (公式 API 料金 / short context の standard tier) ----
+  - id: gpt-6.2-astra
+    label: GPT-6.2 Astra
+    creator: OpenAI
+    price_source: openai
+    source_url: https://developers.openai.com/api/docs/pricing
+    input: 8.00
+    output: 40.00
+
+  - id: gpt-6.2-sol
+    label: GPT-6.2 Sol
+    creator: OpenAI
+    price_source: openai
+    source_url: https://developers.openai.com/api/docs/pricing
+    input: 2.00
+    output: 10.00
+
   - id: gpt-6.1-terra
     label: GPT-6.1 Terra
     creator: OpenAI
@@ -247,6 +267,16 @@ models:
     input: 0.417
     output: 1.2505
 
+  - id: hy4-flash
+    label: Hy4 Flash
+    creator: Tencent
+    price_source: openrouter
+    openrouter_slug: tencent/hy4-flash
+    openrouter_provider: tencent/fp8
+    source_url: https://openrouter.ai/tencent/hy4-flash
+    input: 0.035
+    output: 0.1405
+
   - id: qwen3.8-27b
     label: Qwen3.8 27B
     creator: Alibaba
@@ -367,8 +397,9 @@ models:
     openrouter_slug: mistralai/mistral-large-4-0
     openrouter_provider: mistral
     source_url: https://openrouter.ai/mistralai/mistral-large-4-0
-    input: 1.36
-    output: 4.18
+    input: 0.70
+    output: 2.10
+    note: 2026-11-18 時点で discount なしの価格が $1.36 / $4.18 から値下げされていた
 
   - id: muse-wonder
     label: Muse Wonder
@@ -389,3 +420,15 @@ models:
     source_url: https://openrouter.ai/stepfun/step-5-preview
     input: 1.00
     output: 2.70
+
+  # ---- Baidu ----
+  - id: ernie-5.5-flash-preview
+    label: ERNIE 5.5 Flash Preview
+    creator: Baidu
+    price_source: baidu
+    openrouter_slug: baidu/ernie-5.5-flash-preview:free
+    openrouter_provider: baidu
+    source_url: https://cloud.baidu.com/product/qianfan_home/model_3.html
+    input: 0.30
+    output: 1.20
+    note: 千帆の国内ピーク帯 (8:00-22:00) の定価 ¥2 / ¥8 を 1 USD = 6.68 CNY で換算。オフピーク帯は ¥1 / ¥4、2026-11-30 までは 5 割引のプロモあり。生成自体は OpenRouter の free 版 ($0) で実行

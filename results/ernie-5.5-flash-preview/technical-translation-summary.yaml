@@ -1,0 +1,14 @@
+version: 1
+problem_id: technical-translation-summary
+model: baidu/ernie-5.5-flash-preview
+reasoning_effort: medium
+generated_at: 2026-11-18T03:14:50.994Z
+score: 0
+comment: ""
+evaluated_at: 2026-11-18T03:41:53.115Z
+response: |-
+  Gitの分散設計そのものがホスティングを難しくしている。制約の核はpackfileで、DAGを辿る参照が逐次的なため、オブジェクト単位でDHTに分散させる試み(GoogleのJGit実装)はclone性能で挫折。GitHubもNFSやGFS/DRBDによるファイルシステム分散を試したが、packfile内のdeltaとランダム読みがネットワークFSと噛み合わず断念した。
+
+  Spokesはpackfileレベルで複製し、各ノードに生のGitリポジトリをNVMeへ置く。pushを「packfileのfan-out」と「参照トランザクションの3PC」に分離できる点が巧妙で、commitは参照更新まで到達不能なので、大きなpackfileは非同期にばらまき、小さな参照更新だけ合意を取る。弱点は3PCの遅延が最遅ノードに律速されて水平スケールしないこと、ほぼ未使用の小リポジトリにも3複製が必要なこと、ルーティング表とチェックサムの保守負荷。
+
+  CursorのContinuityはS3上のWALを真実とし、pushを永続化してからack、ローカルリポジトリで参照トランザクションを適用しWALインデックスへポインタを記録することでlinearizableにする。ノードは無状態で、rendezvousハッシュとS3のCASで配置も主系決定も代替可能にする。複製はUDP gossipの楽観方式だが、読み取り時にETag付き条件付きGETでS3へ検証するため一貫性は崩れない。compactionはプライマリのみが実行し、複製は圧縮済みpackをS3から取得してCPUを節約する。結果、100複製で読み取りが線形にスケールし、S3 Express One Zoneでは300 push/sを超える。
