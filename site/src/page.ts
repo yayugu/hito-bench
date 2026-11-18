@@ -141,9 +141,9 @@ ${brandSymbols()}
     .join("\n  ")}
   ${
     others.length
-      ? `<span class="legend-item">${brandMarkHtml(others[0])}${esc(
+      ? `<span class="legend-item legend-others">${brandMarkHtml(others[0])}<span>${esc(
           others.join(" / "),
-        )}</span>`
+        )}</span></span>`
       : ""
   }
 </div>
@@ -285,6 +285,9 @@ function clientScript(): string {
   }
 
   document.addEventListener("pointermove", function (e) {
+    // タッチではスクロールのたびに pointermove が飛ぶので追従させない
+    // （点をタップしたときは下の focusin で出る）
+    if (e.pointerType === "touch") return;
     var host = e.target.closest ? e.target.closest("[data-tip]") : null;
     if (host) show(host.dataset.tip, e.clientX, e.clientY);
     else hide();
@@ -299,6 +302,16 @@ function clientScript(): string {
     show(host.dataset.tip, r.left + r.width / 2, r.top);
   });
   document.addEventListener("focusout", hide);
+  // 散布図の点はリンクではないので、タップしたら名前を出す
+  // （iOS Safari はタップでフォーカスが移らないことがあるため click でも拾う）
+  document.addEventListener("click", function (e) {
+    var host = e.target.closest ? e.target.closest(".dot-row[data-tip]") : null;
+    if (!host) return hide();
+    var r = host.querySelector(".dot").getBoundingClientRect();
+    show(host.dataset.tip, r.left + r.width / 2, r.top);
+  });
+  // fixed 配置なので、スクロールしたら元の場所から外れる
+  window.addEventListener("scroll", hide, { passive: true });
 
 })();
 `;

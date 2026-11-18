@@ -69,6 +69,16 @@ a:hover {
   white-space: nowrap;
 }
 
+/* 「その他」は社名を並べて長くなるので、狭い画面では折り返す */
+.legend-others {
+  align-items: flex-start;
+  white-space: normal;
+}
+
+.legend-others .brand {
+  margin-top: 0.3em;
+}
+
 .brand {
   flex: none;
   vertical-align: -2px;
@@ -176,6 +186,40 @@ h2 {
 
 .scatter {
   min-width: 720px;
+}
+
+/* スマホ幅用の別レイアウト。ふだんは隠しておき、下のメディアクエリで入れ替える */
+.chart-compact {
+  display: none;
+}
+
+.chart-compact .chart {
+  width: 100%;
+  min-width: 0;
+}
+
+.chart-compact .bar-label {
+  font-size: 13px;
+}
+
+.chart-compact .bar-value {
+  font-size: 13px;
+}
+
+.chart-compact .watermark {
+  font-size: 20px;
+}
+
+.chart-note {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+.bar-track {
+  fill: var(--grid);
+  fill-opacity: 0.45;
 }
 
 /* ---------- svg chart primitives ---------- */
@@ -384,6 +428,23 @@ tbody tr:hover td {
   background: color-mix(in oklab, var(--accent) 6%, transparent);
 }
 
+/* 表を横にスクロールしてもモデル名は左に残す。下が透けないよう塗りは不透明に */
+td.col-model,
+th.col-model {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--surface-1);
+}
+
+th.col-model {
+  z-index: 2;
+}
+
+tbody tr:hover td.col-model {
+  background: color-mix(in oklab, var(--accent) 6%, var(--surface-1));
+}
+
 .col-rank {
   width: 1%;
   color: var(--text-muted);
@@ -494,9 +555,55 @@ tbody tr:hover td.worst {
 
 @media (max-width: 640px) {
   .wrap {
-    width: calc(100% - 32px);
+    width: calc(100% - 24px);
+    padding-top: 28px;
   }
   body {
     font-size: 14px;
+  }
+  .site-head {
+    margin-bottom: 32px;
+  }
+  .legend {
+    margin-top: -12px;
+  }
+  section {
+    margin-top: 44px;
+  }
+  .sec-head {
+    margin-bottom: 14px;
+  }
+  .card {
+    padding: 14px 12px 10px;
+  }
+  .chart-wide {
+    display: none;
+  }
+  .chart-compact {
+    display: block;
+  }
+  th,
+  td {
+    padding: 8px 10px;
+  }
+  /* 画面幅に押し込むと問題名の見出しが1文字幅まで潰れるので、
+     表は中身の幅で組んで横スクロールに任せる */
+  table {
+    width: max-content;
+    min-width: 100%;
+  }
+  .col-problem {
+    width: 5.5em;
+  }
+  /* 名前列が画面を占めすぎないよう、長い名前は省略せず折り返す */
+  td.col-model {
+    width: 11em;
+    white-space: normal;
+    line-height: 1.35;
+  }
+  /* 固定した名前列と、その下をくぐるスコア列の境目 */
+  td.col-model,
+  th.col-model {
+    box-shadow: inset -1px 0 var(--grid);
   }
 }

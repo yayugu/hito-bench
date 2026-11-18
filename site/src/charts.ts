@@ -17,6 +17,9 @@ export function fmtCost(usd: number): string {
   return usd >= 0.01 ? `$${usd.toFixed(4)}` : `$${usd.toFixed(5)}`;
 }
 
+/** スコアは 100 点満点。グラフの軸もデータによらず 100 まで取って見比べやすくする */
+const SCORE_MAX = 100;
+
 /** 目盛りを 0 から「きれいな」上限まで刻む */
 function niceTicks(max: number): { max: number; ticks: number[] } {
   const candidates = [10, 20, 25, 50, 100];
@@ -96,7 +99,7 @@ export function barChart(data: BarDatum[], opts: BarChartOptions = {}): string {
   const width = labelW + plotW + valueW;
   const height = padTop + data.length * band + padBottom;
 
-  const { max, ticks } = niceTicks(Math.max(...data.map((d) => d.value), 1));
+  const { max, ticks } = niceTicks(Math.max(SCORE_MAX, ...data.map((d) => d.value)));
   const x = (v: number) => labelW + (v / max) * plotW;
 
   const grid = ticks
@@ -178,11 +181,57 @@ ${bars}
 `;
   }
 
-  return `<div class="chart-scroll"><svg class="chart" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img">
+  return `<div class="chart-wide chart-scroll"><svg class="chart" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img">
 ${grid}
 ${axis}
 ${watermark(labelW + plotW - 14, padTop + data.length * band - 12)}
 ${bars}
+</svg></div>
+${compactBarChart(data, max, suffix)}`;
+}
+
+/**
+ * スマホ幅で横棒グラフの代わりに出す縦積みレイアウト。
+ * 横に並べるとモデル名の列だけで画面が埋まるので、
+ * 「ロゴ・モデル名 … 数字」の行の下に棒を引く。
+ * viewBox を実際の表示幅に近い 360 にして、文字がほぼ等倍で出るようにしている。
+ */
+function compactBarChart(data: BarDatum[], max: number, suffix: string): string {
+  const width = 360;
+  const ICON = 13;
+  const band = 44;
+  const barH = 14;
+  const padTop = 4;
+  const padBottom = 30;
+  const height = padTop + data.length * band + padBottom;
+
+  const rows = data
+    .map((d, i) => {
+      const top = padTop + i * band;
+      const ty = top + 10; // 名前と数字の行
+      const by = top + 20; // 棒
+      const w = Math.max((d.value / max) * width, 0);
+      const mark = d.incomplete ? "*" : "";
+      return `<a class="bar-row" href="${esc(d.href)}" target="_blank" rel="noopener" data-tip="${esc(
+        d.detail,
+      )}">
+  <rect class="bar-hit" x="0" y="${top}" width="${width}" height="${band}"/>
+  ${brandMarkSvg(d.creator, 0, ty - ICON / 2, ICON)}
+  <text class="bar-label" x="${ICON + 7}" y="${ty}" dominant-baseline="central">${esc(
+    d.label,
+  )}${mark}</text>
+  <text class="bar-value" x="${width}" y="${ty}" text-anchor="end" dominant-baseline="central">${fmtScore(
+    d.value,
+  )}${suffix}</text>
+  <rect class="bar-track" x="0" y="${by}" width="${width}" height="${barH}" rx="3"/>
+  <path class="bar" fill="${d.color}" d="${roundedBar(0, by, w, barH)}"/>
+</a>`;
+    })
+    .join("\n");
+
+  return `<div class="chart-compact"><svg class="chart" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img">
+${rows}
+<text class="watermark" x="${width}" y="${height - 6}" text-anchor="end">HitoBench</text>
 </svg></div>`;
 }
 
@@ -246,10 +295,37 @@ export function problemBarChart(models: ModelRow[], problemId: string): string {
 export function scatterChart(models: ModelRow[]): string {
   const pts = models.filter((m) => m.costPerTask > 0);
   if (pts.length === 0) return "";
+  // スマホ幅では、スクロールせずに収まる版に入れ替える。
+  // 全部の点に名前を付けると重なって読めないので、置ける名前だけ出し
+  // （パレート最適ライン上のモデルが優先）、残りはタップで出す
+  return `${scatterSvg(pts, {
+    cls: "chart-wide chart-scroll",
+    width: 1004,
+    height: 520,
+    pad: { top: 34, right: 116, bottom: 58, left: 56 },
+  })}
+<div class="chart-compact">${scatterSvg(pts, {
+    cls: "",
+    width: 360,
+    height: 440,
+    pad: { top: 30, right: 10, bottom: 44, left: 30 },
+    compact: true,
+  })}<p class="chart-note">名前のない点はタップするとモデル名が出ます</p></div>`;
+}
 
-  const width = 1004;
-  const height = 520;
-  const pad = { top: 34, right: 116, bottom: 58, left: 56 };
+function scatterSvg(
+  pts: ModelRow[],
+  layout: {
+    cls: string;
+    width: number;
+    height: number;
+    pad: { top: number; right: number; bottom: number; left: number };
+    /** スマホ用：点を小さくし、重なる名前は出さない */
+    compact?: boolean;
+  },
+): string {
+  const { width, height, pad } = layout;
+  const compact = layout.compact === true;
   const plotW = width - pad.left - pad.right;
   const plotH = height - pad.top - pad.bottom;
 
@@ -259,7 +335,9 @@ export function scatterChart(models: ModelRow[]): string {
   const x = (c: number) =>
     pad.left + ((Math.log10(c) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo))) * plotW;
 
-  const { max: yMax, ticks: yTicks } = niceTicks(Math.max(...pts.map((p) => p.score)));
+  const { max: yMax, ticks: yTicks } = niceTicks(
+    Math.max(SCORE_MAX, ...pts.map((p) => p.score)),
+  );
   const y = (s: number) => pad.top + plotH - (s / yMax) * plotH;
 
   const xTicks: number[] = [];
@@ -293,7 +371,7 @@ export function scatterChart(models: ModelRow[]): string {
   const axes = [
     ...yTicks.map(
       (t) =>
-        `<text class="tick" x="${pad.left - 10}" y="${fmt1(
+        `<text class="tick" x="${pad.left - (compact ? 6 : 10)}" y="${fmt1(
           y(t),
         )}" text-anchor="end" dominant-baseline="central">${t}</text>`,
     ),
@@ -301,14 +379,20 @@ export function scatterChart(models: ModelRow[]): string {
       (t) =>
         `<text class="tick" x="${fmt1(x(t))}" y="${
           pad.top + plotH + 20
-        }" text-anchor="middle">${axisMoney(t)}</text>`,
+        }" text-anchor="${
+          // 狭い版は両端の目盛りが枠からはみ出さないよう内側に寄せる
+          compact && t === lo ? "start" : compact && t === hi ? "end" : "middle"
+        }">${axisMoney(t)}</text>`,
     ),
     `<text class="axis-title" x="${pad.left + plotW / 2}" y="${
-      height - 14
+      height - (compact ? 6 : 14)
     }" text-anchor="middle">1問あたりの推定コスト (USD・対数軸)</text>`,
-    `<text class="axis-title" x="0" y="0" text-anchor="middle" transform="translate(16 ${
-      pad.top + plotH / 2
-    }) rotate(-90)">スコア</text>`,
+    compact
+      ? // 縦書きの軸名を置く余白がないので、軸の上に横書きで
+        `<text class="axis-title" x="0" y="${pad.top - 14}">スコア</text>`
+      : `<text class="axis-title" x="0" y="0" text-anchor="middle" transform="translate(16 ${
+          pad.top + plotH / 2
+        }) rotate(-90)">スコア</text>`,
   ].join("");
 
   const quadrant = `<g class="quadrant">
@@ -334,15 +418,37 @@ export function scatterChart(models: ModelRow[]): string {
 </g>`
       : "";
 
+  const radius = (onFront: boolean) => (compact ? (onFront ? 6.5 : 5.5) : onFront ? 9 : 8);
+
   const placed = placeLabels(
     pts.map((m) => ({
       key: m.id,
       cx: x(m.costPerTask),
       cy: y(m.score),
       text: m.label,
+      priority: compact && front.includes(m) ? 1 : 0,
     })),
-    { left: pad.left, right: pad.left + plotW, top: pad.top, bottom: pad.top + plotH },
+    {
+      left: pad.left,
+      right: pad.left + plotW,
+      top: pad.top,
+      bottom: pad.top + plotH,
+      overhang: compact ? pad.right : pad.right - 8,
+    },
     [front.map((m) => ({ x: x(m.costPerTask), y: y(m.score) }))],
+    compact
+      ? {
+          dot: 7,
+          gap: 9,
+          dxs: [0, 10, 24],
+          dys: [0, -12, 12, -24, 24],
+          dropOverlapping: true,
+          // 「コスパ良いゾーン」と「パレート最適ライン」の見出しにかぶせない
+          reserved: [
+            { x1: pad.left, y1: pad.top, x2: pad.left + plotW, y2: pad.top + 26 },
+          ],
+        }
+      : {},
   );
 
   const dots = pts
@@ -350,10 +456,11 @@ export function scatterChart(models: ModelRow[]): string {
       const cx = x(m.costPerTask);
       const cy = y(m.score);
       const onFront = front.includes(m);
-      const lab = placed.get(m.id)!;
+      const lab = placed.get(m.id);
+      const gap = compact ? 9 : 12;
       // ラベルを点の真横から動かしたときだけ引き出し線を足す
       const leader =
-        Math.abs(lab.y - cy) > 1 || Math.abs(Math.abs(lab.x - cx) - 12) > 1
+        lab && (Math.abs(lab.y - cy) > 1 || Math.abs(Math.abs(lab.x - cx) - gap) > 1)
           ? `<line class="leader" x1="${fmt1(cx)}" y1="${fmt1(cy)}" x2="${fmt1(
               lab.anchor === "start" ? lab.x - 4 : lab.x + 4,
             )}" y2="${fmt1(lab.y)}"/>`
@@ -366,15 +473,21 @@ export function scatterChart(models: ModelRow[]): string {
   ${leader}
   <circle class="dot" fill="${creatorColor(m.creator)}" cx="${fmt1(
         cx,
-      )}" cy="${fmt1(cy)}" r="${onFront ? 9 : 8}"/>
-  <text class="dot-label" x="${fmt1(lab.x)}" y="${fmt1(
-        lab.y,
-      )}" text-anchor="${lab.anchor}" dominant-baseline="central">${esc(m.label)}</text>
+      )}" cy="${fmt1(cy)}" r="${radius(onFront)}"/>
+  ${
+    lab
+      ? `<text class="dot-label" x="${fmt1(lab.x)}" y="${fmt1(
+          lab.y,
+        )}" text-anchor="${lab.anchor}" dominant-baseline="central">${esc(m.label)}</text>`
+      : ""
+  }
 </g>`;
     })
     .join("\n");
 
-  return `<div class="chart-scroll"><svg class="chart scatter" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img">
+  return `<div class="${layout.cls}"><svg class="chart scatter${
+    compact ? " scatter-compact" : ""
+  }" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img">
 ${quadrant}
 ${grid}
 ${axes}
@@ -417,15 +530,25 @@ function textWidth(text: string, fontSize = 11.5): number {
  * - どこにも空きがなければ、重なりが一番小さい候補を選ぶ
  */
 function placeLabels(
-  items: { key: string; cx: number; cy: number; text: string }[],
-  bounds: { left: number; right: number; top: number; bottom: number },
+  items: { key: string; cx: number; cy: number; text: string; priority?: number }[],
+  bounds: { left: number; right: number; top: number; bottom: number; overhang: number },
   lines: { x: number; y: number }[][] = [],
+  opts: {
+    dot?: number;
+    gap?: number;
+    dxs?: number[];
+    dys?: number[];
+    /** どこに置いても重なるラベルは出さない（スマホ用） */
+    dropOverlapping?: boolean;
+    /** 最初から障害物として扱う領域 */
+    reserved?: { x1: number; y1: number; x2: number; y2: number }[];
+  } = {},
 ): Map<string, LabelSpot> {
   type Rect = { x1: number; y1: number; x2: number; y2: number };
   const H = 14;
-  const GAP = 12;
-  const DOT = 10;
-  const taken: Rect[] = [];
+  const GAP = opts.gap ?? 12;
+  const DOT = opts.dot ?? 10;
+  const taken: Rect[] = [...(opts.reserved ?? [])];
   const out = new Map<string, LabelSpot>();
 
   for (const it of items) {
@@ -457,13 +580,16 @@ function placeLabels(
 
   // 近い順に並べた候補のずらし量
   const offsets: { dx: number; dy: number }[] = [];
-  for (const dx of [0, 16, 36, 60]) {
-    for (const dy of [0, -14, 14, -28, 28, -42, 42]) offsets.push({ dx, dy });
+  for (const dx of opts.dxs ?? [0, 16, 36, 60]) {
+    for (const dy of opts.dys ?? [0, -14, 14, -28, 28, -42, 42]) offsets.push({ dx, dy });
   }
   offsets.sort((a, b) => Math.hypot(a.dx, a.dy * 1.4) - Math.hypot(b.dx, b.dy * 1.4));
 
   // 上の点から順に置くと、上位モデルが素直な位置を取れる
-  const order = [...items].sort((a, b) => a.cy - b.cy || a.cx - b.cx);
+  // （priority の高いものはそれより先に置く）
+  const order = [...items].sort(
+    (a, b) => (b.priority ?? 0) - (a.priority ?? 0) || a.cy - b.cy || a.cx - b.cx,
+  );
 
   for (const it of order) {
     const w = textWidth(it.text);
@@ -475,7 +601,7 @@ function placeLabels(
         const y = it.cy + dy;
         const x1 = anchor === "start" ? x : x - w;
         const rect = { x1, y1: y - H / 2, x2: x1 + w, y2: y + H / 2 };
-        if (rect.x1 < bounds.left - 4 || rect.x2 > bounds.right + 108) continue;
+        if (rect.x1 < bounds.left - 4 || rect.x2 > bounds.right + bounds.overhang) continue;
         if (rect.y1 < bounds.top || rect.y2 > bounds.bottom) continue;
         // 重なり優先、同じなら近い方（候補の並び順）
         const cost = overlapArea(rect);
@@ -485,6 +611,8 @@ function placeLabels(
       if (best && best.cost === 0) break;
     }
 
+    // 優先度の高いラベル（パレート最適ライン上のモデル）は重なっても出す
+    if (opts.dropOverlapping && !it.priority && (!best || best.cost > 0)) continue;
     const chosen = best ?? {
       spot: { x: it.cx + GAP, y: it.cy, anchor: "start" as const },
       rect: { x1: it.cx + GAP, y1: it.cy - H / 2, x2: it.cx + GAP + w, y2: it.cy + H / 2 },
