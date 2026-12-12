@@ -1,0 +1,16 @@
+version: 1
+problem_id: technical-translation-summary
+model: meta/muse-ember-1.1
+reasoning_effort: medium
+generated_at: 2026-12-12T15:00:37.561Z
+score: 0
+comment: |-
+  全体として、初見での理解が不可能
+
+  > 分散設計ゆえに困難である
+  意味がわからない
+
+  > DAG走査と共にGB級データへのランダム読みが多発する
+  GB級ってなんだよ、というのと、本文的にはデータ量ではなくホップ数が問題になっているので的外れ
+evaluated_at: 2026-12-12T18:00:09.991Z
+response: Gitの大規模ホスティングは分散設計ゆえに困難である。全レプリカ同一を前提に、packfileはサイズ最小化のためオブジェクトをランダム配置しデルタ圧縮するため、DAG走査と共にGB級データへのランダム読みが多発する。そのためNFS/DRBD/GFS等の分散ファイルシステムは破綻し、SHA-1をキーにDHTへ分散する案も、ステップ毎の往復とpackfile必須の通信プロトコルによりcloneが遅く失敗した。GitHubのSpokesはpackfileレベル複製＋ローカルNVMeに置き、packfile配布は非同期、参照更新だけを3PCで同期し完全な強整合性を保った。しかし最遅レプリカに律速されレプリカ増でthroughput低下、3台固定は巨大monorepoのCIにも、エージェント生成の大量の小リポジトリにも合わない。加えルーティングDB、チェックサム、迅速な修復を要するペット運用になった。CursorのContinuityは逆に、S3上のWrite-Ahead Logを唯一の真実とし、pushはCASで線形化、ローカルGitリポジトリは再構築可能なwarm cacheとし、rendezvous hashingによりステートレス化した。レプリカはUDP gossipで楽観的に通知されるが信頼せず、読取時にETag条件付きGETを行い304なら即応答、200ならWALから追いつく。これにより任意台数、休止リポジトリの0台化、プライマリのみcompactionして圧縮済packを配布でき、S3 Expressで300push/s超、100レプリカまで読み取りが線形に拡張する。

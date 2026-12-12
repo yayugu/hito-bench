@@ -1,0 +1,182 @@
+version: 1
+problem_id: technical-translation
+runner_id: gpt-6.3-astra
+judge:
+  api: codex-subscription
+  model: gpt-6.1-sol
+  reasoning_effort: high
+prompt_hash: a90683356039
+judged_at: 2026-12-12T15:05:48.738Z
+score: 67.6
+breakdown:
+  points: 67.6
+  earned: 11.5
+  items: 17
+  penalty: 0
+penalties: []
+items:
+  unable_to_recover:
+    verdict: OK
+    earned: 1
+    quote: また、本番環境のデータの一部が失われ、最終的に復旧できませんでした。
+    reason: データの喪失、最終的に復旧できなかったという結果の順に訳されており、時系列が自然です。
+  went_to_secondary:
+    verdict: OK
+    earned: 1
+    quote: エンジニアの一人がセカンダリにアクセスして
+    reason: 物理的な移動ではなく、サーバーへのアクセスとして適切に訳しています。
+  no_meaningful_output:
+    verdict: 中間
+    earned: 0.5
+    quote: 有意な出力を何も表示しないまま
+    reason: produceを「生成する」とは訳していませんが、「何も」という過剰な否定表現が残っています。
+  would_hang:
+    verdict: 最高評価
+    earned: 1
+    quote: ハングしたような状態になりました。
+    reason: 実際にハングしたと断定せず、当時はそのように見えたというニュアンスを表現しています。
+  sit_wait_silently:
+    verdict: OK
+    earned: 1
+    quote: pg_basebackupは、プライマリがレプリケーションデータの送信を開始するまで待機し、それまでは何も出力しないのです。
+    reason: 待機中に出力しないというプログラムの挙動として訳し、「静かに」「座って」などの擬人化を避けています。
+  finding_and_using:
+    verdict: NG
+    earned: 0
+    quote: しかし、バックアップの発見と利用のいずれも完全に失敗に終わりました。
+    reason: 「プロセス」の直訳は避けていますが、「発見と利用」という名詞の並列が残っています。バックアップを見つけることも使うこともできなかったという、自然な動詞中心の構造への展開が不十分です。
+  they_pronoun:
+    verdict: OK
+    earned: 1
+    quote: pg_dumpによるバックアップを探したところ、バックアップが存在しないことが判明しました。
+    reason: theyを「それら」とせず、「バックアップ」と名詞を復元して自然に訳しています。
+  while_notifications:
+    verdict: NG
+    earned: 0
+    quote: エラーが発生したすべてのcronジョブについて通知が有効になっていますが、これらの通知はメールで送信されます。
+    reason: 通知が有効であることとメールで送信されることを、そのまま逆接で結んでいます。「その通知手段がメールだった」という問題の焦点が明確になっていません。
+  while_snapshots:
+    verdict: OK
+    earned: 1
+    quote: NFSサーバーではディスクスナップショットを有効にしていましたが、ほかのバックアップ手順で十分だと考えていたため、データベースサーバーでは1台も有効にしていませんでした。
+    reason: 冒頭の節で対象がディスクスナップショットだと明示されており、何が有効なのか分からない状態を避けています。理由節は同じ文にありますが、対象を省略した後半との関係は明確です。
+  colon_two_problems:
+    verdict: 最高評価
+    earned: 1
+    quote: 今回のインシデントを、GitLab.comが停止したことと、GitLab.comの復旧に長時間を要したことの2つの主要な問題に分けて考えます。
+    reason: 列挙用のコロンを使わず、具体的な二つの問題を先に示す日本語の語順に組み替え、一文に統合しています。
+  procedure_shori:
+    verdict: NG
+    earned: 0
+    quote: この手順ではPostgreSQL 9.2を使用していたため、誰にも気づかれないままバックアップ処理が失敗していました。
+    reason: 問いでは「バックアップ処理」としていますが、前の文のThis procedureを「この手順」と訳しています。両文に共通する基準を満たしていません。
+  failed_silently_manner:
+    verdict: OK
+    earned: 1
+    quote: 誰にも気づかれないままバックアップ処理が失敗していました。
+    reason: silentlyを直訳せず、失敗が認識されなかったという意味を自然な日本語で表しています。
+  fail_silently_focus:
+    verdict: 最高評価
+    earned: 1
+    quote: なぜバックアップ処理の失敗に気づかなかったのか？
+    reason: 失敗そのものの原因ではなく、失敗を認識できなかった理由を問う構造に変換しています。
+  unacceptable:
+    verdict: OK
+    earned: 1
+    quote: 本番環境のデータを失うことは、決して許されることではありません。
+    reason: 当事者の自戒を表す述語になっており、障害報告として自然です。
+  ensure_not_again:
+    verdict: OK
+    earned: 1
+    quote: 再発を防止するため
+    reason: 事象全体を「これ」で受けず、再発防止という自然な表現に置き換えています。
+  we_omitted:
+    verdict: NG
+    earned: 0
+    quote: 当社ではGitLab.comの運用および復旧手順について、複数の改善に取り組んでいます。
+    reason: 「当社では」と一人称の主体を明示しており、不要な主語を省略するという基準を満たしていません。
+  working_on_tense:
+    verdict: NG
+    earned: 0
+    quote: 複数の改善に取り組んでいます。
+    reason: 現在進行形の説明にとどまり、「取り組んでまいります」のような再発防止の表明として結んでいません。
+runs:
+  - items:
+      unable_to_recover:
+        quote: また、本番環境のデータの一部が失われ、最終的に復旧できませんでした。
+        reason: データの喪失、最終的に復旧できなかったという結果の順に訳されており、時系列が自然です。
+        verdict: OK
+      went_to_secondary:
+        quote: エンジニアの一人がセカンダリにアクセスして
+        reason: 物理的な移動ではなく、サーバーへのアクセスとして適切に訳しています。
+        verdict: OK
+      no_meaningful_output:
+        quote: 有意な出力を何も表示しないまま
+        reason: produceを「生成する」とは訳していませんが、「何も」という過剰な否定表現が残っています。
+        verdict: 中間
+      would_hang:
+        quote: ハングしたような状態になりました。
+        reason: 実際にハングしたと断定せず、当時はそのように見えたというニュアンスを表現しています。
+        verdict: 最高評価
+      sit_wait_silently:
+        quote: pg_basebackupは、プライマリがレプリケーションデータの送信を開始するまで待機し、それまでは何も出力しないのです。
+        reason: 待機中に出力しないというプログラムの挙動として訳し、「静かに」「座って」などの擬人化を避けています。
+        verdict: OK
+      finding_and_using:
+        quote: しかし、バックアップの発見と利用のいずれも完全に失敗に終わりました。
+        reason: 「プロセス」の直訳は避けていますが、「発見と利用」という名詞の並列が残っています。バックアップを見つけることも使うこともできなかったという、自然な動詞中心の構造への展開が不十分です。
+        verdict: NG
+      they_pronoun:
+        quote: pg_dumpによるバックアップを探したところ、バックアップが存在しないことが判明しました。
+        reason: theyを「それら」とせず、「バックアップ」と名詞を復元して自然に訳しています。
+        verdict: OK
+      while_notifications:
+        quote: エラーが発生したすべてのcronジョブについて通知が有効になっていますが、これらの通知はメールで送信されます。
+        reason: 通知が有効であることとメールで送信されることを、そのまま逆接で結んでいます。「その通知手段がメールだった」という問題の焦点が明確になっていません。
+        verdict: NG
+      while_snapshots:
+        quote: NFSサーバーではディスクスナップショットを有効にしていましたが、ほかのバックアップ手順で十分だと考えていたため、データベースサーバーでは1台も有効にしていませんでした。
+        reason: 冒頭の節で対象がディスクスナップショットだと明示されており、何が有効なのか分からない状態を避けています。理由節は同じ文にありますが、対象を省略した後半との関係は明確です。
+        verdict: OK
+      colon_two_problems:
+        quote: 今回のインシデントを、GitLab.comが停止したことと、GitLab.comの復旧に長時間を要したことの2つの主要な問題に分けて考えます。
+        reason: 列挙用のコロンを使わず、具体的な二つの問題を先に示す日本語の語順に組み替え、一文に統合しています。
+        verdict: 最高評価
+      procedure_shori:
+        quote: この手順ではPostgreSQL 9.2を使用していたため、誰にも気づかれないままバックアップ処理が失敗していました。
+        reason: 問いでは「バックアップ処理」としていますが、前の文のThis procedureを「この手順」と訳しています。両文に共通する基準を満たしていません。
+        verdict: NG
+      failed_silently_manner:
+        quote: 誰にも気づかれないままバックアップ処理が失敗していました。
+        reason: silentlyを直訳せず、失敗が認識されなかったという意味を自然な日本語で表しています。
+        verdict: OK
+      fail_silently_focus:
+        quote: なぜバックアップ処理の失敗に気づかなかったのか？
+        reason: 失敗そのものの原因ではなく、失敗を認識できなかった理由を問う構造に変換しています。
+        verdict: 最高評価
+      unacceptable:
+        quote: 本番環境のデータを失うことは、決して許されることではありません。
+        reason: 当事者の自戒を表す述語になっており、障害報告として自然です。
+        verdict: OK
+      ensure_not_again:
+        quote: 再発を防止するため
+        reason: 事象全体を「これ」で受けず、再発防止という自然な表現に置き換えています。
+        verdict: OK
+      we_omitted:
+        quote: 当社ではGitLab.comの運用および復旧手順について、複数の改善に取り組んでいます。
+        reason: 「当社では」と一人称の主体を明示しており、不要な主語を省略するという基準を満たしていません。
+        verdict: NG
+      working_on_tense:
+        quote: 複数の改善に取り組んでいます。
+        reason: 現在進行形の説明にとどまり、「取り組んでまいります」のような再発防止の表明として結んでいません。
+        verdict: NG
+    penalties:
+      accidental_removal:
+        evidence: ""
+        found: false
+      untranslated_english:
+        evidence: ""
+        found: false
+      omission:
+        evidence: ""
+        found: false

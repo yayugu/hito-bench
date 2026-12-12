@@ -24,7 +24,7 @@ export interface PriceEntry {
   id: string;
   label: string;
   creator: string;
-  price_source: "anthropic" | "openai" | "google" | "baidu" | "openrouter";
+  price_source: "anthropic" | "openai" | "google" | "baidu" | "aws" | "meta" | "openrouter";
   source_url: string;
   openrouter_slug?: string;
   openrouter_provider?: string;

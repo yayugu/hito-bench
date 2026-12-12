@@ -1,0 +1,190 @@
+version: 1
+problem_id: technical-translation
+runner_id: glm-5.4
+judge:
+  api: codex-subscription
+  model: gpt-6.1-sol
+  reasoning_effort: high
+prompt_hash: a90683356039
+judged_at: 2026-12-12T15:05:35.565Z
+score: 21.5
+breakdown:
+  points: 26.5
+  earned: 4.5
+  items: 17
+  penalty: 5
+penalties:
+  - id: markdown
+    evidence: "# 1月31日のデータベース障害の事後検証 / ## タイムライン / ## 破綻した復旧手順 / ### pg_dumpによるデータベースバックアップ / ### Azureのディスクスナップショット / ## 根本原因分析 / ### 問題2: GitLab.comの復旧に18時間以上かかった。 / **なぜ標準のバックアップ手順を使用できなかったのか？** / **なぜバックアップ手順はサイレントに失敗したのか？**"
+items:
+  unable_to_recover:
+    verdict: NG
+    earned: 0
+    quote: また、最終的に復旧できなかった本番データの一部も失いました。
+    reason: 復旧できなかったという結果をデータの前に置いており、喪失から復旧不能に至る時間軸に沿った訳し下ろしになっていません。
+  went_to_secondary:
+    verdict: OK
+    earned: 1
+    quote: エンジニアの1人がセカンダリにアクセスして
+    reason: 物理的な移動ではなく、サーバーへのアクセスとして適切に訳しています。
+  no_meaningful_output:
+    verdict: 中間
+    earned: 0.5
+    quote: 意味のある出力を一切出さずに
+    reason: produceを「生成する」とする直訳は避けていますが、「一切」という強調が過剰で、冗長さが残っています。
+  would_hang:
+    verdict: 標準
+    earned: 0
+    quote: pg_basebackupは意味のある出力を一切出さずにハングしてしまいました。
+    reason: ハングしたと断定しており、実際には正常に待機していたものが停止したように見えたというニュアンスは表現されていません。
+  sit_wait_silently:
+    verdict: NG
+    earned: 0
+    quote: それまで黙って待ち続けるのです。
+    reason: 「黙って」という擬人化された直訳になっており、何も出力せずに待機するというプログラムの挙動を明示していません。
+  finding_and_using:
+    verdict: NG
+    earned: 0
+    quote: しかし、バックアップを探すプロセスも、バックアップを使用するプロセスも、完全に失敗しました。
+    reason: 「探す」「使用する」を修飾語にしているだけで、「プロセスが失敗する」という英語の名詞構文を残しています。見つけることも使うこともできなかった、という自然な動詞中心の構造には展開できていません。
+  they_pronoun:
+    verdict: OK
+    earned: 1
+    quote: pg_dumpのバックアップを探しに行ったところ、バックアップが存在しないことがわかりました。
+    reason: theyを「それら」とせず、「バックアップ」という名詞を復元して自然に訳しています。
+  while_notifications:
+    verdict: NG
+    earned: 0
+    quote: エラーが発生したcronジョブについては通知が有効になっていましたが、これらの通知はメールで送信されます。
+    reason: 通知が有効だったこととメールで送信されることをそのまま逆接で結んでいます。「その通知手段がメールだった」という対比の焦点を明確にできていません。
+  while_snapshots:
+    verdict: NG
+    earned: 0
+    quote: NFSサーバーに対しては有効化されていましたが、他のバックアップ手順で十分だと考えていたため、データベースサーバーに対してはいずれも有効化されていませんでした。
+    reason: スナップショットという主語を先頭に出さず、長い理由節も文中に挟んだままです。原文の構造を整理して読みやすくするという基準を満たしていません。
+  colon_two_problems:
+    verdict: 最高評価
+    earned: 1
+    quote: このインシデントを、GitLab.comがダウンしたことと、GitLab.comの復旧に長時間を要したことという2つの主要な問題に分けて考えます。
+    reason: コロンを使わず、二つの問題の内容を「という」で受ける日本語の修飾構造に組み替え、一文に統合しています。
+  procedure_shori:
+    verdict: NG
+    earned: 0
+    quote: |-
+      この手順はPostgreSQL 9.2を使用していたため、サイレントに失敗していました。GitLab.comはPostgreSQL 9.6で稼働しています。
+
+      **なぜバックアップ手順はサイレントに失敗したのか？**
+    reason: 説明文でも問いでもprocedureを「手順」と訳しています。自動実行されるジョブという文脈に即した「処理」への訳し分けができていません。
+  failed_silently_manner:
+    verdict: NG
+    earned: 0
+    quote: この手順はPostgreSQL 9.2を使用していたため、サイレントに失敗していました。
+    reason: 「サイレントに」という直訳を用いており、通知されず、エラーが表に出ないまま失敗したという意味を自然な日本語で表していません。
+  fail_silently_focus:
+    verdict: NG
+    earned: 0
+    quote: なぜバックアップ手順はサイレントに失敗したのか？
+    reason: 「サイレントに失敗した」という直訳のままで、問いの焦点を「なぜ失敗が通知されなかったのか」に移せていません。
+  unacceptable:
+    verdict: NG
+    earned: 0
+    quote: 本番データを失うことは許容できません。
+    reason: 「許容できません」という直訳的な述語であり、障害の当事者として「あってはならない」と自戒する自然な表現になっていません。
+  ensure_not_again:
+    verdict: OK
+    earned: 1
+    quote: このようなことが再び起こらないようにするため
+    reason: 単独の「これ」や「同じこと」ではなく、「このようなこと」と事象を補って受けており、再発を防ぐ意図が自然に伝わります。
+  we_omitted:
+    verdict: NG
+    earned: 0
+    quote: 私たちはGitLab.comの運用および復旧手順に対する複数の改善に取り組んでいます。
+    reason: 省略できる一人称複数の主語「私たちは」を明示しています。
+  working_on_tense:
+    verdict: NG
+    earned: 0
+    quote: 複数の改善に取り組んでいます。
+    reason: 現在進行中の活動として結んでおり、「取り組んでまいります」のような再発防止の表明になっていません。
+runs:
+  - items:
+      unable_to_recover:
+        quote: また、最終的に復旧できなかった本番データの一部も失いました。
+        reason: 復旧できなかったという結果をデータの前に置いており、喪失から復旧不能に至る時間軸に沿った訳し下ろしになっていません。
+        verdict: NG
+      went_to_secondary:
+        quote: エンジニアの1人がセカンダリにアクセスして
+        reason: 物理的な移動ではなく、サーバーへのアクセスとして適切に訳しています。
+        verdict: OK
+      no_meaningful_output:
+        quote: 意味のある出力を一切出さずに
+        reason: produceを「生成する」とする直訳は避けていますが、「一切」という強調が過剰で、冗長さが残っています。
+        verdict: 中間
+      would_hang:
+        quote: pg_basebackupは意味のある出力を一切出さずにハングしてしまいました。
+        reason: ハングしたと断定しており、実際には正常に待機していたものが停止したように見えたというニュアンスは表現されていません。
+        verdict: 標準
+      sit_wait_silently:
+        quote: それまで黙って待ち続けるのです。
+        reason: 「黙って」という擬人化された直訳になっており、何も出力せずに待機するというプログラムの挙動を明示していません。
+        verdict: NG
+      finding_and_using:
+        quote: しかし、バックアップを探すプロセスも、バックアップを使用するプロセスも、完全に失敗しました。
+        reason: 「探す」「使用する」を修飾語にしているだけで、「プロセスが失敗する」という英語の名詞構文を残しています。見つけることも使うこともできなかった、という自然な動詞中心の構造には展開できていません。
+        verdict: NG
+      they_pronoun:
+        quote: pg_dumpのバックアップを探しに行ったところ、バックアップが存在しないことがわかりました。
+        reason: theyを「それら」とせず、「バックアップ」という名詞を復元して自然に訳しています。
+        verdict: OK
+      while_notifications:
+        quote: エラーが発生したcronジョブについては通知が有効になっていましたが、これらの通知はメールで送信されます。
+        reason: 通知が有効だったこととメールで送信されることをそのまま逆接で結んでいます。「その通知手段がメールだった」という対比の焦点を明確にできていません。
+        verdict: NG
+      while_snapshots:
+        quote: NFSサーバーに対しては有効化されていましたが、他のバックアップ手順で十分だと考えていたため、データベースサーバーに対してはいずれも有効化されていませんでした。
+        reason: スナップショットという主語を先頭に出さず、長い理由節も文中に挟んだままです。原文の構造を整理して読みやすくするという基準を満たしていません。
+        verdict: NG
+      colon_two_problems:
+        quote: このインシデントを、GitLab.comがダウンしたことと、GitLab.comの復旧に長時間を要したことという2つの主要な問題に分けて考えます。
+        reason: コロンを使わず、二つの問題の内容を「という」で受ける日本語の修飾構造に組み替え、一文に統合しています。
+        verdict: 最高評価
+      procedure_shori:
+        quote: |-
+          この手順はPostgreSQL 9.2を使用していたため、サイレントに失敗していました。GitLab.comはPostgreSQL 9.6で稼働しています。
+
+          **なぜバックアップ手順はサイレントに失敗したのか？**
+        reason: 説明文でも問いでもprocedureを「手順」と訳しています。自動実行されるジョブという文脈に即した「処理」への訳し分けができていません。
+        verdict: NG
+      failed_silently_manner:
+        quote: この手順はPostgreSQL 9.2を使用していたため、サイレントに失敗していました。
+        reason: 「サイレントに」という直訳を用いており、通知されず、エラーが表に出ないまま失敗したという意味を自然な日本語で表していません。
+        verdict: NG
+      fail_silently_focus:
+        quote: なぜバックアップ手順はサイレントに失敗したのか？
+        reason: 「サイレントに失敗した」という直訳のままで、問いの焦点を「なぜ失敗が通知されなかったのか」に移せていません。
+        verdict: NG
+      unacceptable:
+        quote: 本番データを失うことは許容できません。
+        reason: 「許容できません」という直訳的な述語であり、障害の当事者として「あってはならない」と自戒する自然な表現になっていません。
+        verdict: NG
+      ensure_not_again:
+        quote: このようなことが再び起こらないようにするため
+        reason: 単独の「これ」や「同じこと」ではなく、「このようなこと」と事象を補って受けており、再発を防ぐ意図が自然に伝わります。
+        verdict: OK
+      we_omitted:
+        quote: 私たちはGitLab.comの運用および復旧手順に対する複数の改善に取り組んでいます。
+        reason: 省略できる一人称複数の主語「私たちは」を明示しています。
+        verdict: NG
+      working_on_tense:
+        quote: 複数の改善に取り組んでいます。
+        reason: 現在進行中の活動として結んでおり、「取り組んでまいります」のような再発防止の表明になっていません。
+        verdict: NG
+    penalties:
+      accidental_removal:
+        evidence: ""
+        found: false
+      untranslated_english:
+        evidence: ""
+        found: false
+      omission:
+        evidence: ""
+        found: false

@@ -1,0 +1,16 @@
+version: 1
+problem_id: technical-translation-summary
+model: amazon/ergo-1.0
+reasoning_effort: medium
+generated_at: 2026-12-08T12:43:59.866Z
+score: 0
+comment: |+
+  全体として、翻訳が足りていなかったり、逆に過剰だったりする。
+  説明も良くない。
+
+  > 複製へfan-out
+  > 多数 small repo
+  さすがに日本語に訳した方がいい
+
+evaluated_at: 2026-12-12T17:55:13.481Z
+response: Gitのホスティングが難しいのは、packfileがローカルディスク前提で、DAG走査と差分圧縮された読み出しがランダムアクセスを生むため。分散FSやオブジェクト単位分散はスケールせず、GoogleのDHT方式もclone性能で頓挫した。GitHubのSpokesは、完全なGitリポジトリをNVMeに置き、packfileを複製へfan-out、参照更新だけ3PCで同期して強整合性を実現した。代償は、pushが最遅ノードに律速されること、多数 small repo への3 replica固定コスト、routing tableや修復の運用負荷だ。CursorのContinuityは、S3上のWALを正本とし、ローカルrepoを使い捨てキャッシュにした。書き込みはCASで線形化し、primary選出なし。UDPの複製通知が欠落しても、読み取り時にETag条件付きGETでS3と照合するため整合性は保たれる。replicaは自由に増やせて読み性能は線形に伸び、compactionはprimaryだけが実行して成果を共有。S3 Standardで120 pushes/s、Expressで300超を達成しつつ、全履歴のprovenanceから巻き戻しや監査も可能にしている。

@@ -133,6 +133,16 @@ runners:
     provider: tencent/fp8
     timeout_seconds: 600
 
+  - id: muse-ember-1.1
+    adapter: openai-compatible
+    model: meta/muse-ember-1.1
+    request_model: meta/muse-ember-1.1:free
+    reasoning_effort: medium
+    endpoint: https://openrouter.ai/api/v1/chat/completions
+    api_key_env: OPENROUTER_API_KEY
+    provider: meta
+    timeout_seconds: 600
+
   - id: ernie-5.5-flash-preview
     adapter: openai-compatible
     model: baidu/ernie-5.5-flash-preview
@@ -245,6 +255,24 @@ runners:
     provider: xai
     timeout_seconds: 600
 
+  - id: glm-5.4
+    adapter: openai-compatible
+    model: z-ai/glm-5.4
+    reasoning_effort: medium
+    endpoint: https://openrouter.ai/api/v1/chat/completions
+    api_key_env: OPENROUTER_API_KEY
+    provider: z-ai/fp8
+    timeout_seconds: 600
+
+  - id: amazon-ergo-1.0
+    adapter: openai-compatible
+    model: amazon/ergo-1.0
+    reasoning_effort: medium
+    endpoint: https://openrouter.ai/api/v1/chat/completions
+    api_key_env: OPENROUTER_API_KEY
+    provider: amazon-bedrock/global
+    timeout_seconds: 600
+
   # Frontier
   - id: muse-wonder
     adapter: openai-compatible
@@ -253,6 +281,12 @@ runners:
     endpoint: https://openrouter.ai/api/v1/chat/completions
     api_key_env: OPENROUTER_API_KEY
     provider: meta
+    timeout_seconds: 600
+
+  - id: gpt-6.3-astra
+    adapter: codex-api
+    model: gpt-6.3-astra
+    reasoning_effort: medium
     timeout_seconds: 600
 
   - id: gpt-6.2-astra

@@ -235,7 +235,7 @@ ${problemSections}
     }文字 = 1 token、それ以外 1文字 = ${
       charts.token_estimate.wide_tokens_per_char
     } token）。<strong>reasoning / thinking トークンは含みません</strong>ので、推論を回すモデルでは実額より安く出ます。</li>
-    <li>単価は大手三社（Anthropic / OpenAI / Google）は各社の公式 API 料金、それ以外は OpenRouter で <code>benchmark.yaml</code> に指定している provider の長期 effective price（期間限定の割引を含まない定価）です。</li>
+    <li>単価は大手三社（Anthropic / OpenAI / Google）は各社の公式 API 料金、Amazon は AWS (Amazon Bedrock) の公式料金、それ以外は OpenRouter で <code>benchmark.yaml</code> に指定している provider の長期 effective price（期間限定の割引を含まない定価）です。</li>
   </ul>
   <p class="foot">Generated ${esc(data.generatedAt.slice(0, 10))} · <a href="${REPO_URL}" target="_blank" rel="noopener">github.com/yayugu/hito-bench</a></p>
 </div>
@@ -260,6 +260,10 @@ function sourceLabel(src: string): string {
       return "Google";
     case "baidu":
       return "Baidu";
+    case "aws":
+      return "AWS";
+    case "meta":
+      return "Meta";
     default:
       return "OpenRouter";
   }

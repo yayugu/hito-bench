@@ -4,14 +4,16 @@
 #
 # 取得方針:
 #   - 大手三社（Anthropic / OpenAI / Google）は各社の公式 API 料金
+#   - Amazon は AWS (Amazon Bedrock) の公式料金
+#   - Muse Ember 1.1 は OpenRouter に有料版が無いため Meta Model API の公式料金
 #   - それ以外は OpenRouter の指定 provider の長期 effective price
 #   - 期間限定の割引・プロモを含まない定価
 #
 # unit: USD / 1M tokens
-# fetched_at: 2026-11-19
+# fetched_at: 2026-12-12
 
 version: 1
-fetched_at: "2026-11-19"
+fetched_at: "2026-12-12"
 currency: USD
 unit: per_1m_tokens
 
@@ -42,6 +44,9 @@ overall:
     - gpt-6.1-sol-codex
     - gpt-6-astra-codex
     - mistral-large-4-0
+    - muse-ember-1.1
+    - glm-5.4
+    - amazon-ergo-1.0
 
 # 1回答あたりのコスト推定に使う係数。
 # トークン数はログに残していないので、実際の入出力テキストの文字数から推定する。
@@ -120,6 +125,14 @@ models:
     output: 10.00
 
   # ---- OpenAI (公式 API 料金 / short context の standard tier) ----
+  - id: gpt-6.3-astra
+    label: GPT-6.3 Astra
+    creator: OpenAI
+    price_source: openai
+    source_url: https://developers.openai.com/api/docs/pricing
+    input: 8.00
+    output: 40.00
+
   - id: gpt-6.2-astra
     label: GPT-6.2 Astra
     creator: OpenAI
@@ -237,6 +250,18 @@ models:
     input: 3.00
     output: 15.00
 
+  # ---- Amazon (AWS / Amazon Bedrock 公式料金) ----
+  - id: amazon-ergo-1.0
+    label: Amazon Ergo 1.0
+    creator: Amazon
+    price_source: aws
+    openrouter_slug: amazon/ergo-1.0
+    openrouter_provider: amazon-bedrock/global
+    source_url: https://aws.amazon.com/bedrock/pricing/
+    input: 1.00
+    output: 3.00
+    note: Bedrock の Global cross-Region inference (Standard tier) の価格。US Geo は $1.10 / $3.30。生成は OpenRouter の amazon-bedrock/global provider 経由
+
   # ---- OpenRouter (benchmark.yaml で指定した provider の定価) ----
   - id: kimi-k3
     label: Kimi K3
@@ -319,6 +344,16 @@ models:
     input: 0.15
     output: 0.60
     note: off-peak 定価。UTC 01-04 / 06-10 の平日ピーク帯は $0.30 / $1.20
+
+  - id: glm-5.4
+    label: GLM 5.4
+    creator: Z.ai
+    price_source: openrouter
+    openrouter_slug: z-ai/glm-5.4
+    openrouter_provider: z-ai/fp8
+    source_url: https://openrouter.ai/z-ai/glm-5.4
+    input: 1.40
+    output: 4.40
 
   - id: glm-5.3-flash
     label: GLM 5.3 Flash
@@ -431,6 +466,18 @@ models:
     source_url: https://openrouter.ai/stepfun/step-5-preview
     input: 1.00
     output: 2.70
+
+  # ---- Meta (Meta Model API 公式料金) ----
+  - id: muse-ember-1.1
+    label: Muse Ember 1.1
+    creator: Meta
+    price_source: meta
+    openrouter_slug: meta/muse-ember-1.1:free
+    openrouter_provider: meta
+    source_url: https://dev.meta.ai/resources/blog/build-with-muse-ember-1-1
+    input: 0.07
+    output: 0.35
+    note: Meta Model API の定価（長文脈の割増なし）。2026-12-14 までは導入価格 $0 あり。OpenRouter には有料版が無く、生成自体は OpenRouter の free 版 ($0) で実行
 
   # ---- Baidu ----
   - id: ernie-5.5-flash-preview
