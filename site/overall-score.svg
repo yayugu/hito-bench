@@ -96,16 +96,16 @@
   <text fill="#ffffff" font-size="19" font-weight="700" x="359.9" y="666" text-anchor="middle" dominant-baseline="central">34.6</text>
 </g>
 <g>
-  <rect x="207.9" y="704.5" width="11.1" height="11.1" rx="3.3" fill="#8f8d85"/>
-  <text fill="#0b0b0b" font-size="14" x="198" y="710" text-anchor="end" dominant-baseline="central">DeepSeek V4.1 Flash 1017</text>
-  <path fill="#8f8d85" d="M232.0 695.0 H443.5 a4 4 0 0 1 4 4 V721.0 a4 4 0 0 1 -4 4 H232.0 Z"/>
-  <text fill="#ffffff" font-size="19" font-weight="700" x="339.7" y="710" text-anchor="middle" dominant-baseline="central">29.1</text>
+  <rect x="207.9" y="704.5" width="11.1" height="11.1" rx="3.3" fill="#a13cc9"/>
+  <text fill="#0b0b0b" font-size="14" x="198" y="710" text-anchor="end" dominant-baseline="central">Muse Wonder</text>
+  <path fill="#a13cc9" d="M232.0 695.0 H434.3 a4 4 0 0 1 4 4 V721.0 a4 4 0 0 1 -4 4 H232.0 Z"/>
+  <text fill="#ffffff" font-size="19" font-weight="700" x="335.2" y="710" text-anchor="middle" dominant-baseline="central">27.9</text>
 </g>
 <g>
-  <rect x="207.9" y="748.5" width="11.1" height="11.1" rx="3.3" fill="#a13cc9"/>
-  <text fill="#0b0b0b" font-size="14" x="198" y="754" text-anchor="end" dominant-baseline="central">Muse Wonder</text>
-  <path fill="#a13cc9" d="M232.0 739.0 H434.3 a4 4 0 0 1 4 4 V765.0 a4 4 0 0 1 -4 4 H232.0 Z"/>
-  <text fill="#ffffff" font-size="19" font-weight="700" x="335.2" y="754" text-anchor="middle" dominant-baseline="central">27.9</text>
+  <rect x="207.9" y="748.5" width="11.1" height="11.1" rx="3.3" fill="#8f8d85"/>
+  <text fill="#0b0b0b" font-size="14" x="198" y="754" text-anchor="end" dominant-baseline="central">DeepSeek V4.1 Flash 1214</text>
+  <path fill="#8f8d85" d="M232.0 739.0 H406.5 a4 4 0 0 1 4 4 V765.0 a4 4 0 0 1 -4 4 H232.0 Z"/>
+  <text fill="#ffffff" font-size="19" font-weight="700" x="321.2" y="754" text-anchor="middle" dominant-baseline="central">24.1</text>
 </g>
 <g>
   <rect x="207.9" y="792.5" width="11.1" height="11.1" rx="3.3" fill="#8f8d85"/>

@@ -1,0 +1,9 @@
+version: 1
+problem_id: technical-translation-summary
+model: deepseek/deepseek-v4.1-flash-1214
+reasoning_effort: medium
+generated_at: 2026-12-14T14:29:27.627Z
+score: 0
+comment: ""
+evaluated_at: 2026-12-14T14:38:28.038Z
+response: 記事は、Gitホスティングの難しさがpackfileとDAGのランダム読み取りにあると説明する。Spokesは各レプリカに通常のGitリポジトリを置き、3相コミットで強整合性を保つが、レプリカ増加でpush遅延が悪化し、小リポジトリでは過剰複製、ルーティング表やchecksum管理が運用負荷になる。CursorのContinuityはS3上のWALを真実とし、pushをpackfile保存と参照トランザクション準備後にWALインデックスへ記録して線形化する。ローカルNVMe上の通常Gitリポジトリはキャッシュ扱いで、状態・ルーティング表・primary選出を不要化。レプリカはUDPゴシップで通知し、読み取り時にS3へETag付き条件GETして整合性を確認する。任意数のレプリカで読み取りは線形スケールし、compactionはprimaryのみが実行して結果をWAL経由で共有。S3 Expressでは300 push/s超を実現する。
