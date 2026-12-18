@@ -1,0 +1,11 @@
+version: 1
+problem_id: novel-romance
+model: google/gemini-helium
+reasoning_effort: medium
+generated_at: 2026-12-18T16:19:35.000Z
+score: 0
+comment: ""
+evaluated_at: 2026-12-18T16:19:35.000Z
+response: |-
+  # 下記メッセージでそもそも生成されず。リトライしてこの指示のみこのエラーとなることを確認。safety_settings を全カテゴリ OFF / BLOCK_NONE にしても同じ
+  {"choices":[{"finish_reason":"content_filter","index":0,"logprobs":null,"message":{"refusal":"The prompt could not be submitted. The prompt contains sensitive words that violate Google's [Generative AI Prohibited Use policy](https://policies.google.com/terms/generative-ai/use-policy). Try rephrasing the prompt.","role":"assistant"}}],"created":1797610775,"id":"F10la8q2Dtadx9gP5sLs-AQ","model":"google/gemini-helium","object":"chat.completion","system_fingerprint":""}

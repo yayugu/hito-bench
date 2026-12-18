@@ -111,12 +111,28 @@ async function runRest(runner: RunnerConfig, prompt: string, timeoutMs: number):
     signal: AbortSignal.timeout(timeoutMs),
   });
   const body = await response.text();
-  if (!response.ok) throw new Error(`${runner.id}: REST ${response.status}: ${body.slice(0, 1000)}`);
+  if (!response.ok) throw new Error(`${runner.id}: REST ${response.status}: ${truncate(body)}`);
+  let payload: unknown;
   try {
-    return extractOpenAICompatibleText(JSON.parse(body));
+    payload = JSON.parse(body);
+    return extractOpenAICompatibleText(payload);
   } catch (error) {
-    throw new Error(`${runner.id}: ${error instanceof Error ? error.message : error}`);
+    const message = error instanceof Error ? error.message : String(error);
+    const finishReason = (payload as any)?.choices?.[0]?.finish_reason;
+    const detail = [
+      `REST ${response.status}`,
+      ...(finishReason !== undefined ? [`finish_reason=${finishReason}`] : []),
+    ].join(", ");
+    throw new Error(`${runner.id}: ${message} (${detail})\nresponse: ${truncate(body)}`);
   }
+}
+
+const MAX_ERROR_BODY_CHARS = 4000;
+
+function truncate(text: string): string {
+  return text.length > MAX_ERROR_BODY_CHARS
+    ? `${text.slice(0, MAX_ERROR_BODY_CHARS)}… (${text.length} chars total)`
+    : text;
 }
 
 export async function invokeRunner(

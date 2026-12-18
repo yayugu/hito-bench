@@ -356,6 +356,14 @@ runners:
     api_key_command: gcloud auth application-default print-access-token
     timeout_seconds: 600
 
+  - id: gemini-helium-medium
+    adapter: openai-compatible
+    model: google/gemini-helium
+    reasoning_effort: medium
+    endpoint: https://aiplatform.googleapis.com/v1/projects/${GOOGLE_CLOUD_PROJECT}/locations/global/endpoints/openapi/chat/completions
+    api_key_command: gcloud auth application-default print-access-token
+    timeout_seconds: 600
+
   # - id: example-openai-model
   #   adapter: codex-api
   #   model: gpt-example
